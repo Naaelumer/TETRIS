@@ -1,0 +1,149 @@
+import pygame
+import random
+WHITE = (225,225,225)
+RED = (225, 0, 0)
+GREEN = (0, 225, 0)
+Colours = [WHITE,RED,GREEN]
+Shapes=[
+    [[1,1,1,1]],
+    [[1,1],[1,1]],
+    [[1,1,1],[0,1,0]],
+    [[1,1,0],[0,1,1]],
+    [[0,1,1],[1,1,0]],
+    [[1,1,1],[0,0,1]],
+    [[1,1,1],[1,0,0]]
+
+
+    ]
+gridsize=30
+
+class Game:
+    def __init__(self):
+        self.game_window=pygame.display.set_mode((600,600))
+        self.clock=pygame.time.Clock()
+        self.tetromino=self.Create_Tetromino()
+        self.grid=[[(0,0,0)]*(600//30)for_in range(600//30)]
+    def Create_Tetromino(self):
+        Tetromino_shape=random.choice(Shapes)
+        Tetromino_colour=random.choice(Colours)
+        Tetromino_X=(600//30)//2-len(Tetromino_shape[0])//2
+        Tetromino_Y=0
+        return Tetromino(Tetromino_X,Tetromino_Y,Tetromino_colour,Tetromino_shape)
+        
+    def draw_grid(self,display):
+        for row in range(600//30):
+            for col in range(600//30):
+                pygame.draw.rect(display,self.grid[row][col],(col*30.row*30,30,30))
+    def check_collission(self,tetromino,x,y)
+        for row in range(len(tetromino)):
+            for col in range(len(tetromino[row])):
+                if tetromino [row] [col]:
+                    if(y+row>= 600//30
+                       or x+col<0 or 
+                       x+col>= 600//30
+                       or self.grid[y+row][x+col]!=(0,0,0)):
+                        return True
+                    return False
+    def remove_completed_rows(self):
+        full_rows=[row for row in range(len(self.grid))
+                   if all (cel!=(0,0,0)for cel in self.grid[row])]
+        for row in full_rows:
+            del self.grid[row]
+            self.grid.insert(0,[(0,0,0)]*(600//30))
+
+    def gameloop(self):
+        pygame.display.set_caption("Tetris")
+        gameover = False
+        while not gameover:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    return
+                if event.type == pygame.KEYDOWN:
+                    if event.type == pygame.K_LEFT:
+                        if not self.check_collission(self.tetromino.shape,self.tetromino.x-1,self.tetromino.y)
+                            self.tetromino.move("LEFT")    
+                    elif event.type == pygame.K_RIGHT:
+                        if not self.check_collission(self.tetromino.shape,self.tetromino.x+1,self.tetromino.y)
+                            self.tetromino.move("RIGHT")
+                    elif event.type == pygame.K_DOWN:
+                        if not self.check_collission(self.tetromino.shape,self.tetromino.y+1,self.tetromino.x)
+                            self.tetromino.move("DOWN")
+                    elif event.type == pygame.K_UP:
+                        rotated_tetromino = list(zip(*reversed(self.tetromino.shape)))
+                        if not self.check_collission(self.tetromino.shape,self.tetromino.x,self.tetromino.y)
+                            self.tetromino.shape = rotated_tetromino
+            if not self.check_collission(self.tetromino.shape,self.tetromino.y+1,self.tetromino.x)
+                self.tetromino.move("DOWN")
+            else:
+                self.tetromino.place(self.grid)
+                self.remove_completed_rows()
+                self.tetromino = self.Create_Tetromino()
+                if self.check_collission(self.tetromino.shape,self.tetromino.x,self.tetromino.y)
+                    gameover = True
+            self.game_window.fill((0,0,0))
+            self.draw_grid(self.game_window)
+            self.tetromino.draw(self.game_window)
+            pygame.display.update()
+            self.clock.tick(5)
+
+            
+
+            
+                                                
+                    
+
+
+
+class Tetromino:
+    def __init__(self,x,y,colour,shape):
+        self.x = x 
+        self.y = y 
+        self.colour = colour
+        self.shape = shape
+    def move(self,direction):
+        match direction:
+            case "UP":
+                self.y -=1
+            case "DOWN":
+                self.y +=1   
+            case "RIGHT":
+                self.x +=1
+            case "LEFT":
+                self.x -=1
+            case _ :
+                pass
+    def draw(self,display):
+        for row in range(len(self.shape)):
+            for col in range(self.shape[row]):
+                if self.shape[row][col]:
+                    pygame.draw.rect(display,self.colour,
+                    (
+                        self.x*gridsize+col*gridsize,
+                        self.y*gridsize+row*gridsize,gridsize,gridsize
+                        
+                    )
+                    )
+    def place(self,grid):
+        for row in range(len(self.shape)):
+            for col in range(self.shape[row]):
+                if self.shape[row][col]:
+                    grid[self.y+row][self.x+col]=self.colour
+
+
+                               
+        
+                 
+def main():
+
+    pygame.init()
+    game=Game()
+    game.gameloop()
+
+
+
+main()   
+
+
+
+
